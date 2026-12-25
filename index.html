@@ -45,6 +45,19 @@ body{background:linear-gradient(-45deg,#8f0f22,#b3152b,#6d0a2a,#a3123f);backgrou
 h2,.big,.cap{text-shadow:0 0 14px rgba(255,190,205,.8)}
 .frame{transition:transform .2s}
 .bit{position:fixed;width:8px;height:12px;pointer-events:none;z-index:8}
+/* full photo, never cropped */
+.frame.pol{box-sizing:border-box;background:#f8f7f5;padding:4% 4% 14%;box-shadow:0 8px 24px rgba(0,0,0,.35);width:fit-content;max-width:88%}
+.pol>img[src*="polaroid_frame"]{display:none}
+.frame.pol>.ph{position:static;display:block;width:auto;height:auto;max-width:100%;max-height:70vh;margin:auto;min-width:120px;min-height:100px}
+.page .frame.pol>.ph{max-height:min(32vw,330px);min-width:0;min-height:0}
+.env .ph,.film .ph{object-fit:contain}
+.env .ph{background:#efe3cc}.film .ph{background:#111}
+#end{position:relative;margin:90px auto 120px;max-width:560px;padding:36px 22px;border:2px solid #ffd166;border-radius:24px;background:rgba(0,0,0,.25);box-shadow:0 0 30px rgba(255,209,102,.6)}
+#end h1{font:600 clamp(38px,10vw,64px) 'Dancing Script';margin:0;color:#ffd166;text-shadow:0 0 18px #ff8fab;animation:pop 1.6s ease-in-out infinite}
+#end p{font-size:18px;line-height:1.7;opacity:0;transform:translateY(20px);transition:1s}
+#end.go p{opacity:1;transform:none}
+#end.go p:nth-of-type(2){transition-delay:1s}#end.go p:nth-of-type(3){transition-delay:2s}
+@keyframes pop{50%{transform:scale(1.07)}}
 </style>
 </head>
 <body>
@@ -84,7 +97,12 @@ h2,.big,.cap{text-shadow:0 0 14px rgba(255,190,205,.8)}
     <div class="row"><p>Thank you for being my favourite person to be silly with. May this year give you everything you wish for. Happy Birthday, my friend!</p><div class="frame pol "><img class="ph" src="photos/photo9.jpg" alt=""><img src="images/polaroid_frame.png" alt=""><img class="tape" src="images/washi_tape.png" alt=""></div></div>
     <div class="row"><img class="small" src="images/teddy.png" alt=""><img class="small" src="images/cassette.png" alt=""></div>
   </section>
-  <h2 id="end">Happy Birthday, Bestie! 🎉</h2>
+  <div id="end">
+    <h1>Happy Birthday,<br>Bestie! 🎂</h1>
+    <p>May your days be bright, your laughs be loud and your dreams come true.</p>
+    <p>Thank you for every memory, every secret and every silly fight.</p>
+    <p><b>Stay happy, stay crazy. I am always here for you. ♥</b></p>
+  </div>
 </div>
 <button id="mus">♫ Play</button>
 <script>
@@ -183,16 +201,49 @@ intro.addEventListener('click', () => setTimeout(() => {
   });
 }, 1800), {once: true});
 
-// paper blast at the end
+// firecracker sound made in the browser, no file needed
+let ac;
+intro.addEventListener('click', () => {
+  ac = new (window.AudioContext || window.webkitAudioContext)();
+  ac.resume();
+}, {once: true});
+function bang() {
+  if (!ac) return;
+  const len = ac.sampleRate * .7, buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) {
+    const t = i / ac.sampleRate;
+    d[i] = (Math.random() * 2 - 1) * Math.exp(-t * 9) + (t > .18 && Math.random() < .004 ? (Math.random() - .5) * 1.6 : 0);
+  }
+  const s = ac.createBufferSource(), g = ac.createGain();
+  g.gain.value = .6; s.buffer = buf; s.connect(g).connect(ac.destination); s.start();
+}
+// party paper from the left and right sides
+function cannon(left) {
+  for (let i = 0; i < 70; i++) {
+    const p = document.createElement('span');
+    p.className = 'bit';
+    p.style.cssText = `left:${left ? 0 : innerWidth - 10}px;top:${innerHeight * .8}px;background:hsl(${Math.random() * 360},90%,65%)`;
+    document.body.appendChild(p);
+    const x = (left ? 1 : -1) * Math.random() * innerWidth * .8, y = -innerHeight * (.2 + Math.random() * .6);
+    p.animate([{transform: 'none'},
+      {transform: `translate(${x * .8}px,${y}px) rotate(400deg)`, offset: .45},
+      {transform: `translate(${x}px,${innerHeight * .3}px) rotate(900deg)`, opacity: 0}],
+      {duration: 2200 + Math.random() * 1200, easing: 'ease-out'}).onfinish = () => p.remove();
+  }
+}
 const finale = new IntersectionObserver(es => {
   if (!es[0].isIntersecting) return;
   finale.disconnect();
+  document.getElementById('end').classList.add('go');
+  song.volume = .4;
   let n = 0;
   const id = setInterval(() => {
-    burst(Math.random() * innerWidth, innerHeight * (.2 + Math.random() * .5), 90, 500);
-    if (++n === 8) clearInterval(id);
-  }, 450);
-});
+    bang();
+    burst(innerWidth * (.15 + Math.random() * .7), innerHeight * (.1 + Math.random() * .4), 70, 450);
+    if (n % 3 === 0) { cannon(true); cannon(false); }
+    if (++n === 12) { clearInterval(id); song.volume = 1; }
+  }, 500);
+}, {threshold: .5});
 finale.observe(document.getElementById('end'));
 </script>
 </body>
