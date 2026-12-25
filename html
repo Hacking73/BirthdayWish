@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Happy Birthday</title>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Josefin+Sans&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#8f0f22;color:#fff;font-family:'Josefin Sans',sans-serif;text-align:center;overflow-x:hidden}
+img{display:block;max-width:100%}
+#intro{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;cursor:pointer;transition:opacity .8s}
+.hero{position:relative;width:min(94vw,620px);padding-bottom:40px}
+.env-card{width:64%;margin:auto;animation:float 3s ease-in-out infinite}
+.a{position:absolute;width:30%;left:0;bottom:0}.b{position:absolute;width:31%;right:0;bottom:0}
+.h{position:absolute;width:11%;left:8%;top:0;transform:rotate(-15deg)}
+@keyframes float{50%{transform:translateY(-12px)}}
+#main{display:none;max-width:900px;margin:auto;padding:30px 16px}
+section{margin:70px 0;opacity:0;transform:translateY(40px);transition:1s}
+section.show{opacity:1;transform:none}
+.book{position:relative;color:#8f0f22}.book>img{width:100%}
+.page{position:absolute;top:8%;width:38%;height:82%;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.left{left:7%}.right{right:7%}
+.big{font:600 clamp(40px,12vw,110px) 'Dancing Script'}
+.page p{font-size:clamp(10px,2.4vw,18px);margin:4px}
+.frame{position:relative;margin:auto}
+.frame>img{position:relative;width:100%;z-index:1;pointer-events:none}
+.frame>.ph{position:absolute;object-fit:cover;z-index:0;background:#ddd}
+.frame>.tape{position:absolute;width:45%;top:-4%;left:27%;z-index:2;transform:rotate(-4deg)}
+.pol{width:80%}.pol .ph{left:6%;top:5.2%;width:88%;height:73.8%}
+.env .ph{left:7.2%;top:46.6%;width:85.7%;height:38.1%}
+.film .ph{top:15.3%;width:19.1%;height:69.6%}
+.row{display:flex;gap:24px;align-items:center;justify-content:center;flex-wrap:wrap}
+.row>*{flex:1 1 260px;max-width:360px}
+.card{color:#7a1020;border:26px solid transparent;border-image:url(images/stamp_paper.png) 70 fill round;padding:10px}
+.st{width:90px;margin:12px auto}
+.row>.small{flex:0 0 140px;max-width:140px}
+</style>
+</head>
+<body>
+<div id="intro">
+  <div class="hero">
+    <img class="h" src="images/heart.png" alt="">
+    <img class="env-card" src="images/envelope_card.png" alt="Happy Birthday">
+    <img class="a" src="images/camera.png" alt="">
+    <img class="b" src="images/rose_bouquet.png" alt="">
+  </div>
+  <p>click me ♥</p>
+</div>
+<div id="main">
+  <section>
+    <div class="book">
+      <img src="images/binder_book.png" alt="">
+      <div class="page left"><div class="big">20</div><p>Happy 20th birthday! Ethire tama message lekha.</p></div>
+      <div class="page right"><div class="frame pol "><img class="ph" src="photos/photo1.jpg" alt=""><img src="images/polaroid_frame.png" alt=""><img class="tape" src="images/washi_tape.png" alt=""></div></div>
+    </div>
+  </section>
+  <section class="row">
+    <div class="frame env"><img class="ph" src="photos/photo2.jpg" alt=""><img src="images/photo_envelope.png" alt=""></div>
+    <p>Message 1: gote sundar smruti bisayare lekha.</p>
+  </section>
+  <section class="row">
+    <p>Message 2: tanka bisayare tumaku kana bhala lage.</p>
+    <div class="frame pol "><img class="ph" src="photos/photo3.jpg" alt=""><img src="images/polaroid_frame.png" alt=""><img class="tape" src="images/washi_tape.png" alt=""></div>
+  </section>
+  <section>
+    <img class="st" src="images/ribbon_bow.png" alt="">
+    <div class="frame film"><img class="ph" style="left:1.08%" src="photos/photo4.jpg" alt=""><img class="ph" style="left:21.05%" src="photos/photo5.jpg" alt=""><img class="ph" style="left:41.12%" src="photos/photo6.jpg" alt=""><img class="ph" style="left:60.01%" src="photos/photo7.jpg" alt=""><img class="ph" style="left:79.79%" src="photos/photo8.jpg" alt=""><img src="images/film_strip.png" alt=""></div>
+    <img class="st" src="images/yellow_star.png" alt="">
+  </section>
+  <section class="card">
+    <div class="row"><p>Sesha chithi: Janmadinara aneka aneka subhechha!</p><div class="frame pol "><img class="ph" src="photos/photo9.jpg" alt=""><img src="images/polaroid_frame.png" alt=""><img class="tape" src="images/washi_tape.png" alt=""></div></div>
+    <div class="row"><img class="small" src="images/teddy.png" alt=""><img class="small" src="images/cassette.png" alt=""></div>
+  </section>
+</div>
+<script>
+const intro = document.getElementById('intro');
+intro.onclick = () => {
+  intro.style.opacity = 0;
+  setTimeout(() => {
+    intro.style.display = 'none';
+    document.getElementById('main').style.display = 'block';
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting) e.target.classList.add('show');
+    }), {threshold: 0.1});
+    document.querySelectorAll('section').forEach(s => io.observe(s));
+  }, 800);
+};
+</script>
+</body>
+</html>
