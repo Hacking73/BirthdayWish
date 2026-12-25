@@ -234,7 +234,7 @@ intro.addEventListener('click', () => {
   ac = new (window.AudioContext || window.webkitAudioContext)();
   ac.resume();
 }, {once: true});
-const realCracker = new Audio('fataka.mp3'); // optional real sound
+const realCracker = new Audio('fataka.m4a'); // optional real sound
 function noise(t, dur, vol, decay, freq) {
   const buf = ac.createBuffer(1, ac.sampleRate * dur, ac.sampleRate), d = buf.getChannelData(0);
   for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / ac.sampleRate * decay);
