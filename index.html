@@ -34,6 +34,17 @@ section.show{opacity:1;transform:none}
 .card{color:#7a1020;border:26px solid transparent;border-image:url(images/stamp_paper.png) 70 fill round;padding:10px}
 .st{width:90px;margin:12px auto}
 .row>.small{flex:0 0 140px;max-width:140px}
+.mem{margin:90px 0}.mem .pol{width:min(80vw,340px)}
+.cap{font:600 clamp(24px,6vw,34px) 'Dancing Script';min-height:2.6em;margin:18px 10px}
+h2{font:600 42px 'Dancing Script'}
+.fl{position:fixed;bottom:-40px;pointer-events:none;color:#ffb3c1;z-index:5;animation:up 7s linear forwards}
+@keyframes up{to{transform:translateY(-110vh) rotate(40deg);opacity:0}}
+#mus{position:fixed;right:14px;bottom:14px;z-index:9;border:0;border-radius:30px;padding:10px 16px;background:#fff;color:#8f0f22;display:none}
+body{background:linear-gradient(-45deg,#8f0f22,#b3152b,#6d0a2a,#a3123f);background-size:400% 400%;animation:bg 14s ease infinite}
+@keyframes bg{50%{background-position:100% 50%}}
+h2,.big,.cap{text-shadow:0 0 14px rgba(255,190,205,.8)}
+.frame{transition:transform .2s}
+.bit{position:fixed;width:8px;height:12px;pointer-events:none;z-index:8}
 </style>
 </head>
 <body>
@@ -44,22 +55,22 @@ section.show{opacity:1;transform:none}
     <img class="a" src="images/camera.png" alt="">
     <img class="b" src="images/rose_bouquet.png" alt="">
   </div>
-  <p>click me ♥</p>
+  <p>tap to open ♥</p>
 </div>
 <div id="main">
   <section>
     <div class="book">
       <img src="images/binder_book.png" alt="">
-      <div class="page left"><div class="big">20</div><p>Happy 20th birthday! Ethire tama message lekha.</p></div>
+      <div class="page left"><div class="big">20</div><p>Happy 20th birthday! Today is all about you.</p></div>
       <div class="page right"><div class="frame pol "><img class="ph" src="photos/photo1.jpg" alt=""><img src="images/polaroid_frame.png" alt=""><img class="tape" src="images/washi_tape.png" alt=""></div></div>
     </div>
   </section>
   <section class="row">
     <div class="frame env"><img class="ph" src="photos/photo2.jpg" alt=""><img src="images/photo_envelope.png" alt=""></div>
-    <p>Message 1: gote sundar smruti bisayare lekha.</p>
+    <p>Some moments are small, but they stay with me forever.</p>
   </section>
   <section class="row">
-    <p>Message 2: tanka bisayare tumaku kana bhala lage.</p>
+    <p>Your smile makes even an ordinary day feel special.</p>
     <div class="frame pol "><img class="ph" src="photos/photo3.jpg" alt=""><img src="images/polaroid_frame.png" alt=""><img class="tape" src="images/washi_tape.png" alt=""></div>
   </section>
   <section>
@@ -67,14 +78,49 @@ section.show{opacity:1;transform:none}
     <div class="frame film"><img class="ph" style="left:1.08%" src="photos/photo4.jpg" alt=""><img class="ph" style="left:21.05%" src="photos/photo5.jpg" alt=""><img class="ph" style="left:41.12%" src="photos/photo6.jpg" alt=""><img class="ph" style="left:60.01%" src="photos/photo7.jpg" alt=""><img class="ph" style="left:79.79%" src="photos/photo8.jpg" alt=""><img src="images/film_strip.png" alt=""></div>
     <img class="st" src="images/yellow_star.png" alt="">
   </section>
+  <h2>Our Memories ♥</h2>
+  <div id="mems"></div>
   <section class="card">
-    <div class="row"><p>Sesha chithi: Janmadinara aneka aneka subhechha!</p><div class="frame pol "><img class="ph" src="photos/photo9.jpg" alt=""><img src="images/polaroid_frame.png" alt=""><img class="tape" src="images/washi_tape.png" alt=""></div></div>
+    <div class="row"><p>Wishing you a year full of joy, laughter and dreams come true. Happy Birthday!</p><div class="frame pol "><img class="ph" src="photos/photo9.jpg" alt=""><img src="images/polaroid_frame.png" alt=""><img class="tape" src="images/washi_tape.png" alt=""></div></div>
     <div class="row"><img class="small" src="images/teddy.png" alt=""><img class="small" src="images/cassette.png" alt=""></div>
   </section>
 </div>
+<button id="mus">♫ Play</button>
 <script>
+// Edit the captions here. They use photo10, photo11 ... in order
+const MEMORIES = [
+  'The day our story began',
+  'That smile I will never forget',
+  'Our first trip together',
+  'We fought, we made up, we stayed',
+  'Little moments, big memories',
+  'So many more memories to make'
+];
+const box = document.getElementById('mems');
+MEMORIES.forEach((text, i) => {
+  box.insertAdjacentHTML('beforeend', `<section class="mem"><div class="frame pol"><img class="ph" src="photos/photo${10+i}.jpg" alt=""><img src="images/polaroid_frame.png" alt=""><img class="tape" src="images/washi_tape.png" alt=""></div><p class="cap" data-t="${text}"></p></section>`);
+});
+const typer = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  typer.unobserve(e.target);
+  const el = e.target, t = [...el.dataset.t]; let n = 0;
+  const id = setInterval(() => { el.textContent += t[n++]; if (n >= t.length) clearInterval(id); }, 55);
+}), {threshold: 0.6});
+
+const song = new Audio('song.mp3'); song.loop = true;
+const mus = document.getElementById('mus');
+mus.onclick = () => { if (song.paused) { song.play(); mus.textContent = '♫ Pause'; } else { song.pause(); mus.textContent = '♫ Play'; } };
 const intro = document.getElementById('intro');
 intro.onclick = () => {
+  intro.onclick = null;
+  mus.style.display = 'block';
+  song.play().then(() => mus.textContent = '♫ Pause').catch(() => mus.textContent = '♫ Play');
+  setInterval(() => {
+    const s = document.createElement('span');
+    s.className = 'fl'; s.textContent = '♥';
+    s.style.left = Math.random() * 95 + 'vw'; s.style.fontSize = 14 + Math.random() * 20 + 'px';
+    document.body.appendChild(s); setTimeout(() => s.remove(), 7000);
+  }, 600);
   intro.style.opacity = 0;
   setTimeout(() => {
     intro.style.display = 'none';
@@ -83,8 +129,37 @@ intro.onclick = () => {
       if (e.isIntersecting) e.target.classList.add('show');
     }), {threshold: 0.1});
     document.querySelectorAll('section').forEach(s => io.observe(s));
+    document.querySelectorAll('.cap').forEach(c => typer.observe(c));
   }, 800);
 };
+
+// confetti burst
+function burst(x, y, count, spread) {
+  const colors = ['#ffd166', '#ff8fab', '#ffffff', '#8ecae6'];
+  for (let i = 0; i < count; i++) {
+    const b = document.createElement('span');
+    b.className = 'bit';
+    b.style.cssText = `left:${x}px;top:${y}px;background:${colors[i % 4]}`;
+    document.body.appendChild(b);
+    const dx = (Math.random() - .5) * spread, dy = (Math.random() - .7) * spread;
+    b.animate([{transform: 'none', opacity: 1},
+      {transform: `translate(${dx}px,${dy + spread / 2}px) rotate(${Math.random() * 720}deg)`, opacity: 0}],
+      {duration: 1400, easing: 'cubic-bezier(.2,.7,.4,1)'}).onfinish = () => b.remove();
+  }
+}
+document.addEventListener('click', e => {
+  const first = intro.style.display !== 'none';
+  burst(e.clientX, e.clientY, first ? 120 : 18, first ? 600 : 180);
+});
+// 3D tilt on photos
+document.querySelectorAll('.frame:not(.film)').forEach(f => {
+  f.addEventListener('pointermove', e => {
+    const r = f.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+    f.style.transform = `perspective(600px) rotateY(${x * 14}deg) rotateX(${-y * 14}deg) scale(1.03)`;
+  });
+  f.addEventListener('pointerleave', () => f.style.transform = '');
+});
 </script>
 </body>
 </html>
