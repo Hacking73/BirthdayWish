@@ -61,16 +61,16 @@ h2,.big,.cap{text-shadow:0 0 14px rgba(255,190,205,.8)}
   <section>
     <div class="book">
       <img src="images/binder_book.png" alt="">
-      <div class="page left"><div class="big">20</div><p>Happy 20th birthday! Today is all about you.</p></div>
+      <div class="page left"><div class="big">20</div><p>Happy 20th birthday, bestie! Today is all about you.</p></div>
       <div class="page right"><div class="frame pol "><img class="ph" src="photos/photo1.jpg" alt=""><img src="images/polaroid_frame.png" alt=""><img class="tape" src="images/washi_tape.png" alt=""></div></div>
     </div>
   </section>
   <section class="row">
     <div class="frame env"><img class="ph" src="photos/photo2.jpg" alt=""><img src="images/photo_envelope.png" alt=""></div>
-    <p>Some moments are small, but they stay with me forever.</p>
+    <p>From random talks to endless laughs, you make every day better.</p>
   </section>
   <section class="row">
-    <p>Your smile makes even an ordinary day feel special.</p>
+    <p>You are the friend who stays, listens and still makes fun of me.</p>
     <div class="frame pol "><img class="ph" src="photos/photo3.jpg" alt=""><img src="images/polaroid_frame.png" alt=""><img class="tape" src="images/washi_tape.png" alt=""></div>
   </section>
   <section>
@@ -81,20 +81,21 @@ h2,.big,.cap{text-shadow:0 0 14px rgba(255,190,205,.8)}
   <h2>Our Memories ♥</h2>
   <div id="mems"></div>
   <section class="card">
-    <div class="row"><p>Wishing you a year full of joy, laughter and dreams come true. Happy Birthday!</p><div class="frame pol "><img class="ph" src="photos/photo9.jpg" alt=""><img src="images/polaroid_frame.png" alt=""><img class="tape" src="images/washi_tape.png" alt=""></div></div>
+    <div class="row"><p>Thank you for being my favourite person to be silly with. May this year give you everything you wish for. Happy Birthday, my friend!</p><div class="frame pol "><img class="ph" src="photos/photo9.jpg" alt=""><img src="images/polaroid_frame.png" alt=""><img class="tape" src="images/washi_tape.png" alt=""></div></div>
     <div class="row"><img class="small" src="images/teddy.png" alt=""><img class="small" src="images/cassette.png" alt=""></div>
   </section>
+  <h2 id="end">Happy Birthday, Bestie! 🎉</h2>
 </div>
 <button id="mus">♫ Play</button>
 <script>
 // Edit the captions here. They use photo10, photo11 ... in order
 const MEMORIES = [
-  'The day our story began',
+  'The day we became friends',
   'That smile I will never forget',
   'Our first trip together',
-  'We fought, we made up, we stayed',
-  'Little moments, big memories',
-  'So many more memories to make'
+  'We fought, we made up, still besties',
+  'Silly moments, best memories',
+  'So many more memories to make, friend'
 ];
 const box = document.getElementById('mems');
 MEMORIES.forEach((text, i) => {
@@ -160,6 +161,39 @@ document.querySelectorAll('.frame:not(.film)').forEach(f => {
   });
   f.addEventListener('pointerleave', () => f.style.transform = '');
 });
+
+// photos: photo1.jpeg, .jpg, .png (any of these works)
+document.querySelectorAll('.ph').forEach(img => {
+  const base = img.getAttribute('src').replace(/\.\w+$/, '');
+  const types = ['.jpeg', '.jpg', '.JPEG', '.JPG', '.png'];
+  let i = 0;
+  img.onerror = () => { if (++i < types.length) img.src = base + types[i]; };
+  img.src = base + types[0];
+});
+
+// auto scroll after opening; a touch or mouse wheel stops it
+intro.addEventListener('click', () => setTimeout(() => {
+  let auto = true, pos = window.scrollY, last = performance.now();
+  ['wheel', 'touchstart', 'mousedown'].forEach(ev => addEventListener(ev, () => auto = false, {once: true, passive: true}));
+  requestAnimationFrame(function step(now) {
+    pos += (now - last) * 0.07; // scroll speed
+    last = now;
+    window.scrollTo(0, pos);
+    if (auto && pos < document.body.scrollHeight - innerHeight) requestAnimationFrame(step);
+  });
+}, 1800), {once: true});
+
+// paper blast at the end
+const finale = new IntersectionObserver(es => {
+  if (!es[0].isIntersecting) return;
+  finale.disconnect();
+  let n = 0;
+  const id = setInterval(() => {
+    burst(Math.random() * innerWidth, innerHeight * (.2 + Math.random() * .5), 90, 500);
+    if (++n === 8) clearInterval(id);
+  }, 450);
+});
+finale.observe(document.getElementById('end'));
 </script>
 </body>
 </html>
