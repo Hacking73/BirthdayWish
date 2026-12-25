@@ -58,6 +58,11 @@ h2,.big,.cap{text-shadow:0 0 14px rgba(255,190,205,.8)}
 #end.go p{opacity:1;transform:none}
 #end.go p:nth-of-type(2){transition-delay:1s}#end.go p:nth-of-type(3){transition-delay:2s}
 @keyframes pop{50%{transform:scale(1.07)}}
+.frame.pol{width:min(78vw,340px);max-width:100%}
+.page .frame.pol{width:82%}
+.shot{position:relative;aspect-ratio:4/5;overflow:hidden;background:#222}
+.blur{position:absolute;inset:-20px;background-size:cover;background-position:center;filter:blur(14px) brightness(.8)}
+.frame.pol .shot>.ph{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;min-width:0;min-height:0;object-fit:contain}
 </style>
 </head>
 <body>
@@ -116,9 +121,6 @@ const MEMORIES = [
   'So many more memories to make, friend'
 ];
 const box = document.getElementById('mems');
-MEMORIES.forEach((text, i) => {
-  box.insertAdjacentHTML('beforeend', `<section class="mem"><div class="frame pol"><img class="ph" src="photos/photo${10+i}.jpg" alt=""><img src="images/polaroid_frame.png" alt=""><img class="tape" src="images/washi_tape.png" alt=""></div><p class="cap" data-t="${text}"></p></section>`);
-});
 const typer = new IntersectionObserver(es => es.forEach(e => {
   if (!e.isIntersecting) return;
   typer.unobserve(e.target);
@@ -180,14 +182,39 @@ document.querySelectorAll('.frame:not(.film)').forEach(f => {
   f.addEventListener('pointerleave', () => f.style.transform = '');
 });
 
-// photos: photo1.jpeg, .jpg, .png (any of these works)
-document.querySelectorAll('.ph').forEach(img => {
-  const base = img.getAttribute('src').replace(/\.\w+$/, '');
-  const types = ['.jpeg', '.jpg', '.JPEG', '.JPG', '.png'];
-  let i = 0;
-  img.onerror = () => { if (++i < types.length) img.src = base + types[i]; };
-  img.src = base + types[0];
-});
+// photos: finds photo1, photo2 ... and fills the page with however many exist
+function probe(n) {
+  const types = ['jpeg', 'jpg', 'png', 'JPG', 'JPEG'];
+  return new Promise(done => {
+    let i = 0;
+    const im = new Image();
+    im.onload = () => done(im.src);
+    im.onerror = () => { if (++i < types.length) im.src = `photos/photo${n}.${types[i]}`; else done(null); };
+    im.src = `photos/photo${n}.${types[0]}`;
+  });
+}
+function framed(img, url) {
+  img.src = url;
+  if (!img.closest('.pol')) return;
+  const shot = document.createElement('div');
+  shot.className = 'shot';
+  shot.innerHTML = '<div class="blur"></div>';
+  shot.firstChild.style.backgroundImage = `url("${url}")`;
+  img.before(shot);
+  shot.appendChild(img);
+}
+(async () => {
+  const found = (await Promise.all(Array.from({length: 60}, (_, i) => probe(i + 1)))).filter(Boolean);
+  const slots = [...document.querySelectorAll('.ph')];
+  if (!found.length) return slots.forEach(s => s.closest('.frame').style.display = 'none');
+  slots.forEach((s, i) => framed(s, found[i % found.length]));
+  found.slice(slots.length).forEach((url, i) => {
+    box.insertAdjacentHTML('beforeend', `<section class="mem show"><div class="frame pol"><img class="ph" alt=""><img class="tape" src="images/washi_tape.png" alt=""></div><p class="cap" data-t="${MEMORIES[i % MEMORIES.length]}"></p></section>`);
+    framed(box.lastElementChild.querySelector('.ph'), url);
+    typer.observe(box.lastElementChild.querySelector('.cap'));
+  });
+  if (!box.children.length) box.previousElementSibling.style.display = 'none';
+})();
 
 // auto scroll after opening; a touch or mouse wheel stops it
 intro.addEventListener('click', () => setTimeout(() => {
@@ -207,15 +234,23 @@ intro.addEventListener('click', () => {
   ac = new (window.AudioContext || window.webkitAudioContext)();
   ac.resume();
 }, {once: true});
+const realCracker = new Audio('fataka.mp3'); // optional real sound
+function noise(t, dur, vol, decay, freq) {
+  const buf = ac.createBuffer(1, ac.sampleRate * dur, ac.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / ac.sampleRate * decay);
+  const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+  s.buffer = buf; f.type = 'lowpass'; f.frequency.value = freq; g.gain.value = vol;
+  s.connect(f).connect(g).connect(ac.destination); s.start(t);
+}
 function bang() {
+  if (!realCracker.error && realCracker.readyState > 2) { realCracker.cloneNode().play(); return; }
   if (!ac) return;
-  const len = ac.sampleRate * .7, buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
-  for (let i = 0; i < len; i++) {
-    const t = i / ac.sampleRate;
-    d[i] = (Math.random() * 2 - 1) * Math.exp(-t * 9) + (t > .18 && Math.random() < .004 ? (Math.random() - .5) * 1.6 : 0);
-  }
-  const s = ac.createBufferSource(), g = ac.createGain();
-  g.gain.value = .6; s.buffer = buf; s.connect(g).connect(ac.destination); s.start();
+  const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+  o.frequency.setValueAtTime(500, t); o.frequency.exponentialRampToValueAtTime(2200, t + .35); // rocket whistle
+  g.gain.setValueAtTime(.12, t); g.gain.exponentialRampToValueAtTime(.001, t + .35);
+  o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .35);
+  noise(t + .35, .8, 1, 7, 1800); // boom
+  for (let i = 0; i < 25; i++) noise(t + .5 + Math.random() * .8, .04, .5, 120, 9000); // crackle
 }
 // party paper from the left and right sides
 function cannon(left) {
@@ -235,7 +270,7 @@ const finale = new IntersectionObserver(es => {
   if (!es[0].isIntersecting) return;
   finale.disconnect();
   document.getElementById('end').classList.add('go');
-  song.volume = .4;
+  song.volume = .2;
   let n = 0;
   const id = setInterval(() => {
     bang();
