@@ -81,7 +81,7 @@ h2,.big,.cap{text-shadow:0 0 14px rgba(255,190,205,.8)}
   <section>
     <div class="book">
       <img src="images/binder_book.png" alt="">
-      <div class="page left"><div class="big">20</div><p>Happy 20th birthday, Malay! Today is all about you.</p></div>
+      <div class="page left"><div class="big">20</div><p>Happy 20th birthday, bestie! Today is all about you.</p></div>
       <div class="page right"><div class="frame pol "><img class="ph" src="photos/photo1.jpg" alt=""><img src="images/polaroid_frame.png" alt=""><img class="tape" src="images/washi_tape.png" alt=""></div></div>
     </div>
   </section>
@@ -105,7 +105,7 @@ h2,.big,.cap{text-shadow:0 0 14px rgba(255,190,205,.8)}
     <div class="row"><img class="small" src="images/teddy.png" alt=""><img class="small" src="images/cassette.png" alt=""></div>
   </section>
   <div id="end">
-    <h1>Happy Birthday,<br>Malay! 🎂</h1>
+    <h1>Happy Birthday,<br>Bestie! 🎂</h1>
     <p>May your days be bright, your laughs be loud and your dreams come true.</p>
     <p>Thank you for every memory, every secret and every silly fight.</p>
     <p><b>Stay happy, stay crazy. I am always here for you. ♥</b></p>
@@ -118,7 +118,7 @@ const MEMORIES = [
   'The day we became friends',
   'That smile I will never forget',
   'Our first trip together',
-  'We fought, we made up, still Malays',
+  'We fought, we made up, still besties',
   'Silly moments, best memories',
   'So many more memories to make, friend'
 ];
@@ -235,8 +235,10 @@ let ac;
 intro.addEventListener('click', () => {
   ac = new (window.AudioContext || window.webkitAudioContext)();
   ac.resume();
+  realCracker.muted = true; // lets phones play it later
+  realCracker.play().then(() => { if (!realCracker.dataset.played) realCracker.pause(); }).catch(() => {});
 }, {once: true});
-const realCracker = new Audio('fataka.m4a'); // optional real sound
+const realCracker = new Audio('fataka.mp3'); // optional real sound
 function noise(t, dur, vol, decay, freq) {
   const buf = ac.createBuffer(1, ac.sampleRate * dur, ac.sampleRate), d = buf.getChannelData(0);
   for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / ac.sampleRate * decay);
@@ -245,7 +247,10 @@ function noise(t, dur, vol, decay, freq) {
   s.connect(f).connect(g).connect(ac.destination); s.start(t);
 }
 function bang() {
-  if (!realCracker.error && realCracker.readyState > 2) { realCracker.cloneNode().play(); return; }
+  if (!realCracker.error && realCracker.readyState > 0) { // your fataka.mp3: play once, no built-in sound
+    if (!realCracker.dataset.played) { realCracker.dataset.played = 1; realCracker.muted = false; realCracker.currentTime = 0; realCracker.play(); }
+    return;
+  }
   if (!ac) return;
   const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
   o.frequency.setValueAtTime(500, t); o.frequency.exponentialRampToValueAtTime(2200, t + .35); // rocket whistle
