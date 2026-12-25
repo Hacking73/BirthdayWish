@@ -230,34 +230,18 @@ intro.addEventListener('click', () => setTimeout(() => {
   });
 }, 1800), {once: true});
 
-// firecracker sound made in the browser, no file needed
-let ac;
+// your own firecracker sound: fataka.m4a, plays once at the end
+const fataka = new Audio('fataka.m4a');
+let played = false;
 intro.addEventListener('click', () => {
-  ac = new (window.AudioContext || window.webkitAudioContext)();
-  ac.resume();
-  realCracker.muted = true; // lets phones play it later
-  realCracker.play().then(() => { if (!realCracker.dataset.played) realCracker.pause(); }).catch(() => {});
+  fataka.muted = true; // lets phones play it later
+  fataka.play().then(() => { if (!played) fataka.pause(); }).catch(() => {});
 }, {once: true});
-const realCracker = new Audio('fataka.mp3'); // optional real sound
-function noise(t, dur, vol, decay, freq) {
-  const buf = ac.createBuffer(1, ac.sampleRate * dur, ac.sampleRate), d = buf.getChannelData(0);
-  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / ac.sampleRate * decay);
-  const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
-  s.buffer = buf; f.type = 'lowpass'; f.frequency.value = freq; g.gain.value = vol;
-  s.connect(f).connect(g).connect(ac.destination); s.start(t);
-}
-function bang() {
-  if (!realCracker.error && realCracker.readyState > 0) { // your fataka.mp3: play once, no built-in sound
-    if (!realCracker.dataset.played) { realCracker.dataset.played = 1; realCracker.muted = false; realCracker.currentTime = 0; realCracker.play(); }
-    return;
-  }
-  if (!ac) return;
-  const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
-  o.frequency.setValueAtTime(500, t); o.frequency.exponentialRampToValueAtTime(2200, t + .35); // rocket whistle
-  g.gain.setValueAtTime(.12, t); g.gain.exponentialRampToValueAtTime(.001, t + .35);
-  o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .35);
-  noise(t + .35, .8, 1, 7, 1800); // boom
-  for (let i = 0; i < 25; i++) noise(t + .5 + Math.random() * .8, .04, .5, 120, 9000); // crackle
+function playFataka() {
+  played = true;
+  fataka.muted = false;
+  fataka.currentTime = 0;
+  fataka.play().catch(() => {});
 }
 // party paper from the left and right sides
 function cannon(left) {
@@ -278,9 +262,9 @@ const finale = new IntersectionObserver(es => {
   finale.disconnect();
   document.getElementById('end').classList.add('go');
   song.volume = .2;
+  playFataka();
   let n = 0;
   const id = setInterval(() => {
-    bang();
     burst(innerWidth * (.15 + Math.random() * .7), innerHeight * (.1 + Math.random() * .4), 70, 450);
     if (n % 3 === 0) { cannon(true); cannon(false); }
     if (++n === 12) { clearInterval(id); song.volume = 1; }
