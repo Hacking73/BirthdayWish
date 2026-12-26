@@ -130,7 +130,7 @@ const typer = new IntersectionObserver(es => es.forEach(e => {
   const id = setInterval(() => { el.textContent += t[n++]; if (n >= t.length) clearInterval(id); }, 55);
 }), {threshold: 0.6});
 
-const song = new Audio('song.mp3'); song.loop = true;
+const song = new Audio('sipu.mp3'); song.loop = true;
 const mus = document.getElementById('mus');
 mus.onclick = () => { if (song.paused) { song.play(); mus.textContent = '♫ Pause'; } else { song.pause(); mus.textContent = '♫ Play'; } };
 const intro = document.getElementById('intro');
